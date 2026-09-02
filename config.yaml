@@ -1,0 +1,44 @@
+# Kalibrasi manual PER VIDEO. Ini bukan otomatis — setiap kamera CCTV
+# punya sudut, arah lajur, dan zona larangan yang berbeda, jadi harus
+# diisi ulang untuk setiap video baru. Jujurkan batasan ini di README.
+
+model_path: "yolov8n.pt"
+confidence_threshold: 0.35
+
+# Arah lajur yang diizinkan, dalam derajat (0 = kanan, 90 = bawah, dst,
+# mengikuti konvensi sumbu gambar OpenCV). Toleransi sudut untuk
+# menandai "wrong-way".
+allowed_direction_deg: 90
+wrong_way_angle_tolerance_deg: 60
+wrong_way_min_displacement_px: 20
+wrong_way_confirmation_frames: 8
+
+# Polygon zona larangan dalam koordinat relatif 0–1 agar tetap cocok jika
+# resolusi video berubah. Nilai harus dikalibrasi ulang untuk setiap kamera.
+no_stopping_zone_normalized:
+  - [0.0521, 0.3704]
+  - [0.2604, 0.3704]
+  - [0.2604, 0.4444]
+  - [0.0521, 0.4444]
+
+# Berapa detik objek harus diam di zona. Aplikasi mengubahnya menjadi
+# jumlah frame memakai FPS video, sehingga konsisten untuk video 25/30/60 FPS.
+stationary_seconds: 3.0
+stationary_pixel_threshold: 8    # radius toleransi jitter titik bawah bbox
+
+# Kelas COCO yang relevan (dari YOLOv8 pretrained)
+vehicle_classes: ["car", "motorcycle", "bus", "truck"]
+
+# OCR plat opsional melalui Ollama lokal. Dashboard tetap berjalan jika
+# Ollama/model tidak tersedia. Hasil baru diterima setelah voting multi-frame.
+plate_recognition:
+  enabled: true
+  model: "qwen3-vl:8b"
+  base_url: "http://127.0.0.1:11434"
+  timeout_seconds: 30
+  interval_frames: 25
+  max_attempts_per_track: 3
+  votes_required: 2
+  min_vehicle_crop_width: 160
+  min_vehicle_crop_height: 80
+  min_sharpness: 35
