@@ -5,16 +5,18 @@ from collections import defaultdict, deque
 from typing import TYPE_CHECKING, Deque, Dict, List, Set, Tuple
 
 import numpy as np
-import supervision as sv
 
 if TYPE_CHECKING:
     from src.detector import Detection
+    import supervision as sv
 
 Point = Tuple[float, float]
 
 
 class ObjectTracker:
     def __init__(self, history_len: int = 120, stale_after_frames: int = 150):
+        import supervision as sv
+
         self.tracker = sv.ByteTrack()
         self.history_len = history_len
         self.stale_after_frames = stale_after_frames

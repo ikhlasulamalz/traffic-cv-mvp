@@ -48,12 +48,20 @@ traffic-cv-mvp/
 ├── config.yaml             # Kalibrasi manual per video (WAJIB diisi ulang per kamera)
 ├── requirements.txt
 ├── src/
+│   ├── config.py           # Konfigurasi bertipe + validasi saat startup
 │   ├── detector.py         # Wrapper YOLOv8 pretrained
 │   ├── tracker.py          # ByteTrack + riwayat posisi per track_id
 │   └── anomaly_rules.py    # Logika salah-arah & berhenti-ilegal
+│   └── pipeline.py         # Orkestrasi pemrosesan video, tanpa Streamlit
 ├── tests/                  # Unit test geometri, aturan, dan trajectory
 └── data/                   # Taruh video CCTV di sini (gitignore)
 ```
+
+Arsitektur dipisahkan agar mudah dipelihara: `app.py` hanya menangani UI,
+`src/pipeline.py` mengorkestrasi pembacaan video/deteksi/tracking, dan
+`src/config.py` memvalidasi konfigurasi sebelum video diproses. Dengan begitu,
+pipeline dapat dipanggil ulang dari CLI, API, atau batch job tanpa bergantung
+pada Streamlit.
 
 ## Cara menjalankan
 ```bash
@@ -126,8 +134,8 @@ jalan.
 ## Verifikasi
 
 ```bash
-python -m unittest discover -v
-python -m compileall -q app.py src tests
+python3 -m unittest discover -v
+PYTHONPYCACHEPREFIX=/tmp/traffic-cv-pycache python3 -m compileall -q app.py src tests
 ```
 
 Test mencakup point-in-polygon, sudut 0/360 derajat, gerakan minimum,

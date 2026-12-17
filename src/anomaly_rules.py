@@ -1,8 +1,10 @@
 """Stateful, rule-based traffic anomaly detection."""
+from __future__ import annotations
 from dataclasses import dataclass
-from typing import Dict, List, Set, Tuple
+from typing import TYPE_CHECKING, Dict, List, Set, Tuple
 
-from src.tracker import ObjectTracker
+if TYPE_CHECKING:
+    from src.tracker import ObjectTracker
 
 Point = Tuple[float, float]
 
