@@ -1,6 +1,35 @@
-# MVP Deteksi Anomali Lalu Lintas — CCTV Kondisi Jalan Indonesia
+# Traffic Anomaly Detection for Indonesian CCTV
+
+> Portfolio MVP untuk mendeteksi kendaraan salah arah dan berhenti di zona
+> larangan dari video CCTV lokal menggunakan YOLOv8, ByteTrack, dan Streamlit.
+
+[![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Tests](https://img.shields.io/badge/tests-15%20passing-2ea44f)](#verifikasi)
 
 **Status: MVP portofolio, bukan sistem produksi atau kontribusi riset penuh.**
+
+## Ringkasan untuk portofolio
+
+| Area | Implementasi |
+| --- | --- |
+| Masalah | Memantau dua anomali lalu lintas yang dapat didefinisikan secara eksplisit: salah arah dan berhenti ilegal. |
+| Computer vision | Deteksi kendaraan dengan YOLOv8 COCO, lalu pelacakan identitas menggunakan ByteTrack. |
+| Keputusan anomali | Aturan geometri dan trajectory yang memiliki ambang konfirmasi untuk mengurangi false positive. |
+| Produk | Dashboard Streamlit, ekspor CSV, konfigurasi per kamera, dan OCR plat lokal opsional. |
+| Kualitas kode | Pipeline dipisahkan dari UI, konfigurasi tervalidasi, serta unit test untuk aturan dan utilitas utama. |
+
+### Alur sistem
+
+```mermaid
+flowchart LR
+    A[Video CCTV] --> B[YOLOv8 vehicle detection]
+    B --> C[ByteTrack]
+    C --> D[Trajectory & zone rules]
+    D --> E[Violation events]
+    E --> F[Streamlit dashboard / CSV]
+    C -. crop kendaraan .-> G[Ollama OCR opsional]
+```
 
 ## Ide inti
 Model deteksi objek pretrained (YOLOv8/COCO) dilatih di dataset Barat,
@@ -51,7 +80,7 @@ traffic-cv-mvp/
 │   ├── config.py           # Konfigurasi bertipe + validasi saat startup
 │   ├── detector.py         # Wrapper YOLOv8 pretrained
 │   ├── tracker.py          # ByteTrack + riwayat posisi per track_id
-│   └── anomaly_rules.py    # Logika salah-arah & berhenti-ilegal
+│   ├── anomaly_rules.py    # Logika salah-arah & berhenti-ilegal
 │   └── pipeline.py         # Orkestrasi pemrosesan video, tanpa Streamlit
 ├── tests/                  # Unit test geometri, aturan, dan trajectory
 └── data/                   # Taruh video CCTV di sini (gitignore)
@@ -116,8 +145,8 @@ secara eksplisit pada sidebar.
 - `stationary_seconds`: durasi diam; otomatis dikonversi memakai FPS sumber.
 - `stationary_pixel_threshold`: radius jitter yang masih dianggap diam.
 
-Zona larangan dapat memakai koordinat piksel melalui `no_stopping_zone`.
-Untuk konfigurasi yang tahan perubahan resolusi, gunakan koordinat 0–1:
+Zona larangan menggunakan koordinat relatif 0–1 agar tetap konsisten bila
+resolusi video berubah:
 
 ```yaml
 no_stopping_zone_normalized:
@@ -127,9 +156,8 @@ no_stopping_zone_normalized:
   - [0.05, 0.44]
 ```
 
-Jika keduanya tersedia, zona normalized yang digunakan. Sistem memakai
-titik bawah-tengah bounding box sebagai perkiraan titik kendaraan menyentuh
-jalan.
+Sistem memakai titik bawah-tengah bounding box sebagai perkiraan titik
+kendaraan menyentuh jalan.
 
 ## Verifikasi
 
@@ -158,3 +186,10 @@ normalisasi format plat, quality gate crop, dan voting OCR.
 Footage CCTV publik memuat wajah dan plat nomor orang. Sebelum
 mempublikasikan demo (link publik, video portofolio), wajib
 anonimisasi (blur) elemen tersebut.
+
+## Materi demo
+
+Untuk membuat repositori ini lebih mudah dinilai recruiter, tambahkan satu GIF
+atau screenshot dashboard setelah menjalankan demo pada video yang sudah
+dianonimkan. Simpan aset kecil di `docs/` dan tautkan di bagian ini; jangan
+unggah footage CCTV mentah atau data pribadi.
